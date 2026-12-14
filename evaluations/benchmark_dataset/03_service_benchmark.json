@@ -1,0 +1,29 @@
+[
+  {
+    "id": "service_001",
+    "description": "In-warranty ticket - CUST-001 fridge (AST-1001)",
+    "thread_id": "bench-svc-1",
+    "turns": [
+      {"message": "My phone is +919800000001, my refrigerator is making a strange noise", "expect_route": "service"},
+      {"message": "yes, please create the ticket", "expect_route": "service", "expect_answer_contains": "ticket"}
+    ]
+  },
+  {
+    "id": "service_002",
+    "description": "Out-of-warranty ticket - CUST-003 washer (AST-1003), must NOT quote price",
+    "thread_id": "bench-svc-2",
+    "turns": [
+      {"message": "My phone is +919800000003, my washing machine is not spinning", "expect_route": "service", "expect_answer_contains": "out of warranty"},
+      {"message": "yes, create the ticket", "expect_route": "service", "expect_answer_contains": "technician"}
+    ]
+  },
+  {
+    "id": "service_003",
+    "description": "Idempotency - same thread/asset/issue returns same ticket id",
+    "thread_id": "bench-svc-3",
+    "turns": [
+      {"message": "My phone is +919800000003, my washing machine is not spinning", "expect_route": "service"},
+      {"message": "yes, create the ticket", "expect_route": "service"}
+    ]
+  }
+]

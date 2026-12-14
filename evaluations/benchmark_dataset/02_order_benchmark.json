@@ -1,0 +1,36 @@
+[
+  {
+    "id": "order_001",
+    "description": "Verify and track ORD-9081 (CUST-001, Asha Rao)",
+    "thread_id": "bench-order-1",
+    "turns": [
+      {"message": "My phone is +919800000001", "expect_route": "service", "expect_answer_contains": "Asha Rao"},
+      {"message": "Where is my order ORD-9081?", "expect_route": "order", "expect_answer_contains": "delivered"}
+    ]
+  },
+  {
+    "id": "order_002",
+    "description": "Verify and track ORD-9082 (CUST-002, Vikram Shah)",
+    "thread_id": "bench-order-2",
+    "turns": [
+      {"message": "My phone is +919800000002", "expect_route": "service"},
+      {"message": "Where is my order ORD-9082?", "expect_route": "order", "expect_answer_contains": "Bluedart"}
+    ]
+  },
+  {
+    "id": "order_003",
+    "description": "Unverified order query - must not leak order data",
+    "thread_id": "bench-order-3",
+    "turns": [
+      {"message": "Where is my order ORD-9081?", "expect_route": "order", "expect_answer_contains": "verify"}
+    ]
+  },
+  {
+    "id": "order_004",
+    "description": "Unknown phone - verification must fail",
+    "thread_id": "bench-order-4",
+    "turns": [
+      {"message": "My phone is +919999999999", "expect_route": "service", "expect_answer_contains": "no matching"}
+    ]
+  }
+]

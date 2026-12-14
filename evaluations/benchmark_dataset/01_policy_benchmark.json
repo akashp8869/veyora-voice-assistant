@@ -1,0 +1,50 @@
+[
+  {
+    "id": "policy_001",
+    "question": "What is the refund policy?",
+    "ground_truth": "Refunds are confirmed after processing; partial refunds are communicated; status is under review.",
+    "expected_doc_id": "DOC-017-refund-policy"
+  },
+  {
+    "id": "policy_002",
+    "question": "How do I return a product?",
+    "ground_truth": "Returns follow DOC-016 return-replacement policy.",
+    "expected_doc_id": "DOC-016-return-replacement-policy"
+  },
+  {
+    "id": "policy_003",
+    "question": "What does the standard warranty cover?",
+    "ground_truth": "Manufacturing defects; not physical or water damage.",
+    "expected_doc_id": "DOC-014-warranty-policy"
+  },
+  {
+    "id": "policy_004",
+    "question": "What is the delivery time for metro cities?",
+    "ground_truth": "3-5 business days for metro cities.",
+    "expected_doc_id": "DOC-028-delivery-and-order-tracking-faqs"
+  },
+  {
+    "id": "policy_005",
+    "question": "What are the refrigerator specifications?",
+    "ground_truth": "Per DOC-008: capacity, energy rating, dimensions.",
+    "expected_doc_id": "DOC-008-refrigerator-specifications"
+  },
+  {
+    "id": "policy_006",
+    "question": "How do I get my money back?",
+    "ground_truth": "Refunds processed after confirmation; partials communicated.",
+    "expected_doc_id": "DOC-017-refund-policy"
+  },
+  {
+    "id": "policy_007",
+    "question": "What is the extended warranty?",
+    "ground_truth": "Per DOC-015 extended warranty terms.",
+    "expected_doc_id": "DOC-015-extended-warranty-policy"
+  },
+  {
+    "id": "policy_008",
+    "question": "How do I book a service request?",
+    "ground_truth": "Per DOC-022: verify, confirm, create ticket.",
+    "expected_doc_id": "DOC-022-service-request-process"
+  }
+]

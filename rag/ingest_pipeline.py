@@ -1,0 +1,58 @@
+from __future__ import annotations
+import hashlib
+from pathlib import Path
+import chromadb
+import config
+from .embedder import embed
+from .recursive_chunker import split_markdown
+from .semantic_chunker import semantic_chunks
+
+
+def _stable_id(doc_id: str, chunk_text: str, idx: int) -> str:
+    h = hashlib.md5((doc_id + chunk_text[:80] + str(idx)).encode()).hexdigest()[:10]
+    return f"{doc_id}-{h}"
+
+
+def _iter_docs(kb_dir: Path):
+    for p in sorted(kb_dir.rglob("*.md")):
+        if "datasets" in p.parts:
+            continue          # skip — lives in Django/Postgres, not RAG
+        doc_id = p.stem.split("_")[0]
+        yield doc_id, p.read_text(encoding="utf-8")
+
+
+def build_index(kb_dir: Path | None = None):
+    kb_dir = kb_dir or Path(config.KB_DIR)
+    client = chromadb.PersistentClient(path=config.CHROMA_DIR)
+
+    for name in (config.COLL_RECURSIVE, config.COLL_SEMANTIC):
+        try:
+            client.delete_collection(name)
+        except Exception:
+            pass
+    rec_coll = client.create_collection(config.COLL_RECURSIVE)
+    sem_coll = client.create_collection(config.COLL_SEMANTIC)
+
+    total = 0
+    for doc_id, text in _iter_docs(kb_dir):
+        rec = split_markdown(text)
+        sem = semantic_chunks(text)
+
+        for tag, chunks, coll in [("rec", rec, rec_coll), ("sem", sem, sem_coll)]:
+            if not chunks:
+                continue
+            texts = [c["text"] for c in chunks]
+            emb = embed(texts)
+            ids = [_stable_id(doc_id, t, i) for i, t in enumerate(texts)]
+            metas = [{"doc_id": doc_id, "chunk_type": tag, "chunk_idx": i}
+                     for i in range(len(texts))]
+            coll.add(ids=ids, embeddings=emb, documents=texts, metadatas=metas)
+
+        total += 1
+        print(f"  indexed {doc_id}  (recursive={len(rec)}, semantic={len(sem)})")
+
+    print(f"Done. Indexed {total} documents.")
+
+
+if __name__ == "__main__":
+    build_index()

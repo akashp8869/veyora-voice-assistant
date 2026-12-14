@@ -22,10 +22,11 @@ KB_DIR = os.getenv("KB_DIR", str(BASE_DIR / "knowledge_base"))
 EMBED_MODEL = os.getenv("EMBED_MODEL", "BAAI/bge-m3")
 
 # PostgreSQL checkpointer
-POSTGRES_URL = os.getenv(
-    "POSTGRES_URL",
-    "postgresql://appliance:appliance@localhost:5432/appliance",
-)
+
+POSTGRES_URL = os.getenv("POSTGRES_URL", "").strip()
+
+if not POSTGRES_URL:
+    raise ValueError("POSTGRES_URL environment variable is missing")
 
 COLL_RECURSIVE = "kb_recursive"
 COLL_SEMANTIC = "kb_semantic"

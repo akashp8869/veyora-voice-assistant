@@ -1,0 +1,12 @@
+
+.env
+.envs
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.git/
+evaluations/history/
+evaluations/reports/
+requirements-eval.txt

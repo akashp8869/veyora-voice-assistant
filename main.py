@@ -89,6 +89,7 @@ def _ensure_thread(thread_id: Optional[str]) -> str:
     return f"thr-{uuid.uuid4()}"
 
 import time
+from psycopg import OperationalError, InterfaceError
 
 def _get_state_with_retry(graph, cfg, max_attempts=2):
     """Retry a failed checkpoint read after a database connection drops."""

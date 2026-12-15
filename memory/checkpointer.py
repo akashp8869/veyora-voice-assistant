@@ -1,6 +1,9 @@
+
 from functools import lru_cache
+
 from psycopg_pool import ConnectionPool
 from langgraph.checkpoint.postgres import PostgresSaver
+
 import config
 
 
@@ -17,6 +20,9 @@ def get_checkpointer():
             "prepare_threshold": 0,
         },
         check=ConnectionPool.check_connection,
+        max_idle=60,
+        max_lifetime=1800,
+        reconnect_timeout=300,
         open=True,
     )
 

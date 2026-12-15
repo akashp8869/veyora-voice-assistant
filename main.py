@@ -5,6 +5,7 @@ import tempfile
 import uuid
 from contextlib import asynccontextmanager
 from typing import Optional
+from fastapi.middleware.cors import CORSMiddleware
 
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.responses import FileResponse
@@ -76,6 +77,24 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+frontend_origins = os.getenv(
+    "FRONTEND_ORIGINS",
+    "http://localhost:5173"
+).split(",")
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        origin.strip().rstrip("/")
+        for origin in frontend_origins
+        if origin.strip()
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_headers=["*"],
+)
+
 
 class ChatRequest(BaseModel):
     thread_id: Optional[str] = None
@@ -139,7 +158,30 @@ def _run_turn(thread_id: str, user_text: str, mode: str) -> dict:
         ],
     })
 
-    final = graph.invoke(state_in, cfg)
+    try:
+        final = graph.invoke(state_in, cfg)
+
+    except Exception as exc:
+        response = getattr(exc, "response", None)
+        status_code = (
+            getattr(exc, "status_code", None)
+            or getattr(response, "status_code", None)
+        )
+
+        if status_code == 429 or "rate limit" in str(exc).lower():
+            print(f"[LLM] Rate limit reached: {exc}")
+
+            raise HTTPException(
+                status_code=503,
+                detail=(
+                    "The AI service is temporarily unavailable because "
+                    "its request limit has been reached. "
+                    "Please try again in 10–15 minutes."
+                ),
+                headers={"Retry-After": "900"},
+            ) from exc
+
+        raise
 
     return {
         "thread_id": thread_id,

@@ -26,6 +26,27 @@ _SYSTEM = (
     'Respond ONLY with JSON: {"route": "<one of the four>", "reason": "<short>"}'
 )
 
+# _SYSTEM = (
+#     "You are the routing supervisor for an appliance e-commerce voice assistant.\n"
+#     "Classify the user's latest message into exactly ONE of these routes:\n"
+#     '- "order"      - order status/tracking/shipment for a SPECIFIC order '
+#     '(only when the user is already verified, or gives a full order id)\n'
+#     '- "policy"     - product specs, troubleshooting, warranty/return/refund policy, '
+#     'delivery ETAs, general FAQs, procedure questions, greetings\n'
+#     '- "service"    - book a repair, raise a service ticket, warranty claim, '
+#     'OR account verification (user provides phone number / customer ID, '
+#     'says "verify me", "confirm my identity", "log me in")\n'
+#     '- "escalation" - explicit request for a human / complaint\n\n'
+#     "CRITICAL RULES:\n"
+#     "- If the message includes a phone number or customer ID, ALWAYS route to 'service' "
+#     "  — the user is verifying. Do NOT route to 'order' or 'policy' even if the "
+#     "  message also mentions 'order', 'warranty', 'ticket', etc.\n"
+#     "- Only route to 'order' when the user is ALREADY verified AND asks about a "
+#     "  specific order (typically with an ORD-#### id).\n"
+#     "- Verification takes priority over everything else.\n\n"
+#     'Respond ONLY with JSON: {"route": "<one of the four>", "reason": "<short>"}'
+# )
+
 def supervisor_node(state):
     llm = heavy_llm()
     history = state.get("messages", [])[-6:]

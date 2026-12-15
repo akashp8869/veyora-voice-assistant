@@ -25,7 +25,11 @@ def service_agent_node(state):
 
     # step 1: verification
     if not state.get("is_verified"):
-        phone_m = re.search(r"\+?\d{10,13}", user)
+        # phone_m = re.search(r"\+?\d{10,13}", user)
+        phone_m = re.search(
+            r"(?<!\d)(?:\+?91[\s-]?)?((?:\d[\s-]?){9}\d)(?![\s-]?\d)",
+            user
+        )
 
         # case A — user did not include a phone
         if not phone_m:
@@ -41,6 +45,8 @@ def service_agent_node(state):
         if res.get("verified"):
             state["is_verified"] = True
             state["customer_id"] = res["customer"]["customer_id"]
+            state["pending_phone"] = None   # ← clear after success
+            state["pending_cid"] = None
             assets = res.get("assets", [])
             if assets:
                 state["asset_id"] = assets[0]["asset_id"]
@@ -57,11 +63,19 @@ def service_agent_node(state):
         # case C — phone provided but did not verify (unknown / wrong)
         err = (res or {}).get("error", "")
         if "no matching" in err.lower():
+            state["pending_phone"] = None
+            state["pending_cid"] = None
+            state["is_verified"] = False
+
             state["draft_response"] = (
                 "I couldn't find an account for that phone number. "
                 "Please check it, or share the registered phone number so I can verify you."
             )
         else:
+            state["pending_phone"] = None
+            state["pending_cid"] = None
+            state["is_verified"] = False
+
             state["draft_response"] = (
                 "I couldn't verify that phone number. "
                 "Please check it and try again, or share the registered phone number."

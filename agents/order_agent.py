@@ -22,6 +22,16 @@ def order_agent_node(state):
     user = state["user_input"]
     client = get_client()
 
+    # Gate 0: not verified → hand off to service flow (ask for phone + customer ID)
+    if not state.get("is_verified"):
+        state["draft_response"] = (
+            "To check your order, I first need to verify you. "
+            "Please share your registered phone number (10 digits) "
+            "and your customer ID."
+        )
+        return state
+
+    # Gate 1: extract order id (or use stored slot)
     m = re.search(r"\bORD-[A-Z0-9]{3,}\b", user, re.I)
     order_id = m.group(0).upper() if m else state.get("order_id")
 
